@@ -9,7 +9,7 @@ services:
     init: true
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/users"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3001/users')"]
       interval: 10s
       timeout: 3s
       retries: 3
@@ -27,7 +27,7 @@ services:
     init: true
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3002/products"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3002/products')"]
       interval: 10s
       timeout: 3s
       retries: 3
@@ -45,7 +45,7 @@ services:
     init: true
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3003/orders"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3003/orders')"]
       interval: 10s
       timeout: 3s
       retries: 3
