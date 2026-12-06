@@ -27,7 +27,7 @@ pipeline {
         EC2_USER           = 'ubuntu'              // SSH user on the EC2 host
         SSH_CREDENTIALS_ID = 'ec2-ssh-key'         // Jenkins credential ID (SSH private key) for the EC2 host
         APP_PORT           = '8080'                // Host port Nginx is published on
-        DEPLOY_BRANCH      = 'main'                // Only this branch is pushed and deployed
+        DEPLOY_BRANCH      = 'master'                // Only this branch is pushed and deployed
 
         SERVICES     = 'user-service product-service order-service'
         REMOTE_DIR   = "/home/${EC2_USER}/app"
