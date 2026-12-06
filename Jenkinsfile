@@ -22,8 +22,8 @@ pipeline {
     environment {
         // Deployment settings: edit these values for your AWS account and EC2 host
         AWS_REGION         = 'ap-south-1'          // AWS region of the ECR repositories
-        AWS_ACCOUNT_ID     = ''                    // AWS account ID that owns the ECR repositories
-        EC2_HOST           = ''                    // Public IP or DNS name of the EC2 host
+        AWS_ACCOUNT_ID     = '337058059357'                    // AWS account ID that owns the ECR repositories
+        EC2_HOST           = '15.252.107.88'                    // Public IP or DNS name of the EC2 host
         EC2_USER           = 'ubuntu'              // SSH user on the EC2 host
         SSH_CREDENTIALS_ID = 'ec2-ssh-key'         // Jenkins credential ID (SSH private key) for the EC2 host
         APP_PORT           = '8080'                // Host port Nginx is published on
