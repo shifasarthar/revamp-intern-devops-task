@@ -9,7 +9,7 @@ services:
     init: true
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3001/users')"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/users').then(r=>{if(!r.ok) process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 3s
       retries: 3
@@ -27,7 +27,7 @@ services:
     init: true
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3002/products')"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/products').then(r=>{if(!r.ok) process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 3s
       retries: 3
@@ -45,7 +45,7 @@ services:
     init: true
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3003/orders')"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/orders').then(r=>{if(!r.ok) process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 3s
       retries: 3
