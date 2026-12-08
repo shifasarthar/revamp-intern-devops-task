@@ -153,5 +153,6 @@ aws ecr get-login-password --region <region> \
 docker compose pull
 docker compose up -d --no-build --wait
 ```
+   Webhook test - auto build check
 
 Earlier tags are listed in `releases.log` and in the ECR repositories.
