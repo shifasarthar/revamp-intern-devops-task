@@ -180,7 +180,6 @@ pipeline {
                 '''
             }
         }
-    }
 
         stage('Verify') {
             when { expression { env.IS_DEPLOY_BRANCH == 'true' } }
