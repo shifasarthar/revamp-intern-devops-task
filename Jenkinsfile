@@ -158,11 +158,7 @@ pipeline {
 
                     [ -f .env ] && cp .env .env.previous || true
 
-                    cat > .env <<EOF
-                    REGISTRY=$REGISTRY
-                    IMAGE_TAG=$IMAGE_TAG
-                    NGINX_PORT=$APP_PORT
-                    EOF
+                    printf 'REGISTRY=%s\nIMAGE_TAG=%s\nNGINX_PORT=%s\n' "$REGISTRY" "$IMAGE_TAG" "$APP_PORT" > .env
 
                     docker compose pull
                     if ! docker compose up -d --no-build --wait --remove-orphans; then
