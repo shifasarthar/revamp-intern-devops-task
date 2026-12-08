@@ -156,3 +156,33 @@ docker compose up -d --no-build --wait
    Webhook test - auto build check
 
 Earlier tags are listed in `releases.log` and in the ECR repositories.
+
+
+---
+## My Implementation - CI/CD on AWS
+
+### Architecture
+GitHub -> Webhook -> Jenkins -> Docker Build -> ECR -> EC2
+Prometheus + Node Exporter -> Grafana
+
+### Services
+- user-service - 8081
+- product-service - 8082
+- order-service - 8083
+
+### Infra - Terraform
+- `terraform/main.tf` - ECR x3, EC2, Security Group
+- Run: `terraform init`, `terraform validate`, `terraform plan`
+
+### Deployment
+1. Push code -> Jenkins Build #17 triggered
+2. Images pushed to ECR
+3. Deployed to EC2: http://3.6.64.63:8081/api/users
+
+### Monitoring
+- Prometheus: http://3.6.64.63:9090
+- Grafana: http://3.6.64.63:3000 - Dashboard ID 1860
+
+### Rollback & Cleanup
+- Rollback: docker run <previous-tag>
+- Cleanup: docker compose down, terraform destroy
