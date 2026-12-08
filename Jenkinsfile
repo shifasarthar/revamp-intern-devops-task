@@ -26,7 +26,7 @@ pipeline {
         EC2_HOST           = '3.6.64.63'                    // Public IP or DNS name of the EC2 host
         EC2_USER           = 'ubuntu'              // SSH user on the EC2 host
         SSH_CREDENTIALS_ID = 'ec2-ssh-key'         // Jenkins credential ID (SSH private key) for the EC2 host
-        APP_PORT           = '8080'                // Host port Nginx is published on
+        APP_PORT           = '8081'                // Host port Nginx is published on
         DEPLOY_BRANCH      = 'master'                // Only this branch is pushed and deployed
 
         SERVICES     = 'user-service product-service order-service'
