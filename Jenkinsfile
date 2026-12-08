@@ -143,55 +143,44 @@ pipeline {
             }
         }
 
-        stage('Deploy to EC2') {
+                stage('Deploy to EC2') {
             when { expression { env.IS_DEPLOY_BRANCH == 'true' } }
             steps {
-                sshagent(credentials: [env.SSH_CREDENTIALS_ID]) {
-                    sh '''
-                        set -eu
-                        SSH_OPTS="-o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
-                        TARGET="$EC2_USER@$EC2_HOST"
+                sh '''
+                    set -eu
+                    mkdir -p $REMOTE_DIR/nginx
+                    cp docker-compose.yml $REMOTE_DIR/docker-compose.yml
+                    cp nginx/default.conf $REMOTE_DIR/nginx/default.conf
+                    cd $REMOTE_DIR
 
-                        ssh $SSH_OPTS "$TARGET" "mkdir -p $REMOTE_DIR/nginx"
-                        scp $SSH_OPTS docker-compose.yml "$TARGET:$REMOTE_DIR/docker-compose.yml"
-                        scp $SSH_OPTS nginx/default.conf "$TARGET:$REMOTE_DIR/nginx/default.conf"
+                    aws ecr get-login-password --region "$AWS_REGION" \\
+                        | docker login --username AWS --password-stdin "$REGISTRY_HOST"
 
-                        # The EC2 host pulls from ECR with its IAM instance role; no keys are copied.
-                        ssh $SSH_OPTS "$TARGET" \
-                            "REMOTE_DIR=$REMOTE_DIR AWS_REGION=$AWS_REGION REGISTRY_HOST=$REGISTRY_HOST REGISTRY=$REGISTRY IMAGE_TAG=$IMAGE_TAG APP_PORT=$APP_PORT bash -s" <<'REMOTE'
-set -eu
-cd "$REMOTE_DIR"
+                    [ -f .env ] && cp .env .env.previous || true
 
-aws ecr get-login-password --region "$AWS_REGION" \
-    | docker login --username AWS --password-stdin "$REGISTRY_HOST"
+                    cat > .env <<EOF
+                    REGISTRY=$REGISTRY
+                    IMAGE_TAG=$IMAGE_TAG
+                    NGINX_PORT=$APP_PORT
+                    EOF
 
-# Keep the running release so it can be restored if this one fails
-[ -f .env ] && cp .env .env.previous
+                    docker compose pull
+                    if ! docker compose up -d --no-build --wait --remove-orphans; then
+                        echo "Release $IMAGE_TAG failed health checks" >&2
+                        if [ -f .env.previous ]; then
+                            echo "Rolling back to the previous release" >&2
+                            cp .env.previous .env
+                            docker compose up -d --no-build --wait --remove-orphans || true
+                        fi
+                        exit 1
+                    fi
 
-cat > .env <<EOF
-REGISTRY=$REGISTRY
-IMAGE_TAG=$IMAGE_TAG
-NGINX_PORT=$APP_PORT
-EOF
-
-docker compose pull
-if ! docker compose up -d --no-build --wait --remove-orphans; then
-    echo "Release $IMAGE_TAG failed health checks" >&2
-    if [ -f .env.previous ]; then
-        echo "Rolling back to the previous release" >&2
-        cp .env.previous .env
-        docker compose up -d --no-build --wait --remove-orphans || true
-    fi
-    exit 1
-fi
-
-docker image prune -f
-echo "$IMAGE_TAG deployed at $(date -u +%FT%TZ)" >> releases.log
-REMOTE
-                    '''
-                }
+                    docker image prune -f
+                    echo "$IMAGE_TAG deployed at $(date -u +%FT%TZ)" >> releases.log
+                '''
             }
         }
+    }
 
         stage('Verify') {
             when { expression { env.IS_DEPLOY_BRANCH == 'true' } }
